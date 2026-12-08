@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e141c">
+<title>Brim</title>
+<meta name="description" content="Fill four cups to exactly the line. Endless levels, combos and a daily seed everyone shares.">
+<meta property="og:title" content="Brim">
+<meta property="og:description" content="Fill four cups to exactly the line. How long can you last?">
+<meta property="og:image" content="/thumb.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e141c'/%3E%3Cpath d='M16 18h32l-4 34H20z' fill='%23ffffff33' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M18.5 32h27l-2.4 20H20.9z' fill='%232f9bff'/%3E%3Cpath d='M17 26h30' stroke='%238cff4a' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+/* Paste your Google Analytics Measurement ID between the quotes, like 'G-ABC123XYZ' */
+window.BRIM_GA_ID='G-RZVM2F798Q';
+(function(){var id=window.BRIM_GA_ID;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};if(!id)return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);gtag('js',new Date());gtag('config',id);})();
+function track(name,params){try{window.gtag('event',name,params||{})}catch(e){}}
+</script>
+<style>body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a bright, punchy endless phone game
+   IDEA a bar counter that gets busier every level: bigger pours, moving brim lines, splashes, blind pours
+   PICTURE the four glasses drawn large with live liquid, brim line and ghost preview of the next pour
+   COLOUR deep teal counter, lemon liquid, coral for spills, mint for clinks
+   TYPE Baloo 2 + Nunito
+   LAYOUT one phone screen: score bar, level bar, pour queue, glasses, toast; rules folded below */
+:root{color-scheme:dark;--bg:#0e141c;--bg2:#06090d;--ink:#eef4ff;--soft:#93a6bb;--lemon:#ffd166;--lemon2:#ffab3d;--pink:#2f9bff;--coral:#ff4d4d;--mint:#8cff4a;--sky:#8fd8f0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#123a5c,transparent 60%),radial-gradient(ellipse at 100% 100%,#0f2a1c,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+.wrap{max-width:720px;margin:0 auto;padding-block:max(14px,env(safe-area-inset-top,0px)) 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font:800 clamp(34px,8vw,48px)/1 Rubik,sans-serif;margin:0;letter-spacing:-.02em;background:linear-gradient(90deg,#4de1ff,#2f9bff 45%,#8cff4a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--soft);font-size:13px}
+.stats{display:flex;gap:16px}
+.stat{text-align:right}
+.stat b{display:block;font:800 26px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--soft)}
+.combo b{color:var(--mint)}
+.lvl{display:flex;align-items:center;gap:12px}
+.lvl strong{font:800 20px/1 Rubik,sans-serif;white-space:nowrap}
+.track{flex:1;height:12px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--lemon));border-radius:99px;transition:width .4s}
+.lives{display:flex;gap:5px}
+.lives i{width:16px;height:20px;border:2px solid var(--ink);border-top:none;border-radius:2px 2px 6px 6px;clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);background:linear-gradient(0deg,var(--pink) 70%,transparent 70%)}
+.lives i.gone{border-color:rgba(246,241,227,.25);background:none}
+.queue{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:10px 14px;min-height:92px}
+.drop{width:66px;height:66px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,#8fd0ff,#1f6fff);display:grid;place-items:center;flex:none;box-shadow:inset -6px -6px 0 rgba(0,0,0,.12),inset 6px 6px 0 rgba(255,255,255,.25)}
+.drop span{transform:rotate(45deg);font:800 32px/1 Rubik,sans-serif;color:#031634;text-align:center}
+.drop.ice{background:linear-gradient(135deg,#f2fdff,#9fdcf0)}
+.drop.ice span{font-size:17px;color:#134}
+.drop.sip{background:linear-gradient(135deg,#d7dee6,#7e8ea0)}
+.drop.sip span{color:#0d1620}
+.drop.splash{background:linear-gradient(135deg,#ffe08a,#ff9d3d)}
+.drop.splash span{color:#3a0b0b}
+.drop.blind{background:rgba(255,255,255,.12)}
+.drop.blind span{color:var(--soft)}
+.drop.sm{width:38px;height:38px}.drop.sm span{font-size:18px}.drop.sm.ice span,.drop.sm.blind span{font-size:11px}
+.qtext{flex:1;font-size:14px;color:var(--soft);line-height:1.35}
+.qtext strong{color:var(--ink);display:block;font-size:16px}
+.next{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3.5vw,24px);align-items:end;border-bottom:8px solid rgba(255,255,255,.12);border-radius:0 0 8px 8px;padding:30px 4px 0;box-shadow:0 18px 34px -14px rgba(47,155,255,.4)}
+.g{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:8px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.g:focus-visible .cup{outline:3px solid var(--lemon);outline-offset:4px}
+.cup{position:relative;width:100%;height:clamp(220px,40svh,320px);display:flex;flex-direction:column;transition:transform .15s}
+.lid{position:relative;height:15%;flex:none}
+.lid::before{content:"";position:absolute;left:-5%;right:-5%;bottom:0;height:20%;border-radius:6px;background:rgba(255,255,255,.6);z-index:2}
+.lid::after{content:"";position:absolute;left:5%;right:5%;bottom:18%;top:0;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,.1));border:2px solid rgba(255,255,255,.55);border-bottom:none;z-index:1}
+.straw{position:absolute;left:56%;width:11%;bottom:20%;height:120%;border-radius:6px 6px 0 0;background:repeating-linear-gradient(160deg,var(--c2) 0 8px,#fff 8px 13px);transform:rotate(14deg);transform-origin:bottom}
+.shell{position:relative;flex:1;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:rgba(255,255,255,.55)}
+.inner{position:absolute;inset:0 3px 3px;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);background:linear-gradient(90deg,rgba(255,255,255,.1),rgba(5,12,20,.6) 40%,rgba(5,12,20,.6) 70%,rgba(255,255,255,.08));overflow:hidden}
+.inner::after{content:"";position:absolute;top:4%;bottom:8%;left:16%;width:7%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05));transform:skewX(-6deg);z-index:4}
+.liq .cube{position:absolute;top:4px;width:22%;aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.45);border:1px solid rgba(255,255,255,.7)}
+.liq .cube:nth-child(1){left:28%;transform:rotate(18deg)}
+.liq .cube:nth-child(2){left:52%;top:10px;transform:rotate(-12deg)}
+.pearls{position:absolute;left:16%;right:16%;bottom:5px;display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:2px;z-index:3}
+.pearls i{width:clamp(11px,3vw,15px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 60%,rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.7);animation:sink .4s ease-out}
+@keyframes sink{from{transform:translateY(-60px);opacity:0}}
+.flav{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;font-weight:700;font-size:12px}
+.g:active .cup{transform:scale(.97)}
+.danger{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(-45deg,rgba(255,93,93,.12) 0 5px,transparent 5px 10px)}
+.liq{position:absolute;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.35),transparent 40%),linear-gradient(180deg,var(--c1),var(--c2));transition:height .35s cubic-bezier(.3,1.4,.5,1)}
+.liq::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:rgba(255,255,255,.55);border-radius:0 0 50% 50%/0 0 100% 100%}
+.ghost{position:absolute;left:0;right:0;background:repeating-linear-gradient(45deg,rgba(255,210,63,.4) 0 6px,transparent 6px 12px);border-top:2px dashed var(--lemon);opacity:0;transition:opacity .15s}
+.ghost{z-index:6}
+.gtag{position:absolute;top:3px;left:50%;transform:translateX(-50%);font:800 13px/1.2 Rubik,sans-serif;padding:2px 7px;border-radius:7px;background:rgba(0,0,0,.65);color:var(--ink);white-space:nowrap}
+.ghost.bust .gtag{color:var(--coral)}
+.ghost.hit .gtag{color:var(--mint)}
+.ghost.bust{background:repeating-linear-gradient(45deg,rgba(255,93,93,.45) 0 6px,transparent 6px 12px);border-top-color:var(--coral)}
+.ghost.hit{border-top-color:var(--mint);background:repeating-linear-gradient(45deg,rgba(62,230,168,.4) 0 6px,transparent 6px 12px)}
+@media(hover:hover){.g:hover .ghost{opacity:1}.g:hover .cup{transform:translateY(-4px)}}
+.g:focus-visible .ghost{opacity:1}
+.ticks{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 calc(8.333% - 1px),rgba(246,241,227,.14) calc(8.333% - 1px) 8.333%)}
+.brimline{position:absolute;left:0;right:0;height:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.cnt{font:800 22px/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt small{font-size:15px;color:var(--soft)}
+.pips{display:flex;gap:4px;min-height:8px;flex-wrap:wrap;justify-content:center}
+.pips i{width:8px;height:8px;border-radius:50%;background:var(--soft)}
+.g.locked{cursor:not-allowed}
+.g.locked .shell{background:var(--coral)}
+.g.locked .cup{opacity:.75}
+.g.locked .inner::before{content:"";position:absolute;inset:0;z-index:5;background:linear-gradient(115deg,transparent 46%,var(--coral) 47% 49%,transparent 50%),linear-gradient(60deg,transparent 60%,var(--coral) 61% 62.5%,transparent 63%)}
+.g.locked .cnt{color:var(--coral);font-size:16px}
+.g.flash .cup{animation:pop .5s}
+.g.shake .cup{animation:shake .35s}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.toast{min-height:26px;text-align:center;font:700 17px/1.4 Rubik,sans-serif;color:var(--mint)}
+.toast.bad{color:var(--coral)}
+.toast.up{color:var(--lemon)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+button.b{font:800 16px Rubik,sans-serif;border:none;border-radius:999px;padding:10px 20px;min-height:44px;cursor:pointer;background:var(--lemon);color:#3b2a00}
+button.b.alt{background:transparent;color:var(--ink);border:2px solid rgba(246,241,227,.4)}
+.over{position:fixed;inset:0;background:rgba(5,25,27,.82);display:grid;place-items:center;padding:16px;z-index:5}
+.end{background:#0a2a2d;border:2px solid var(--lemon);border-radius:22px;padding:22px;text-align:center;max-width:420px;width:100%}
+.end h2{font:800 34px/1.05 Rubik,sans-serif;margin:0 0 4px;color:var(--lemon)}
+.end .big{font:800 56px/1 Rubik,sans-serif;margin:8px 0}
+.end .rec{color:var(--mint);font-weight:800}
+.end pre{font:15px/1.5 ui-monospace,monospace;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;-webkit-user-select:text;user-select:text}
+.world{background:linear-gradient(160deg,rgba(47,155,255,.14),rgba(140,255,74,.08));border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px}
+.whead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.whead h2{font:800 24px/1 Rubik,sans-serif;margin:0}
+.whead span{font-size:13px;color:var(--soft)}
+.you{display:flex;align-items:center;gap:14px;margin:12px 0}
+.you b{font:800 44px/1 Rubik,sans-serif;color:var(--mint);white-space:nowrap}
+.you span{font-size:14px;color:var(--soft)}
+.you span strong{color:var(--ink)}
+.hist{display:flex;align-items:flex-end;gap:3px;height:70px}
+.hist i{flex:1;background:rgba(255,255,255,.22);border-radius:4px 4px 0 0;min-height:3px}
+.hist i.me{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.histax{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:4px}
+.top{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:4px}
+.top li{display:grid;grid-template-columns:2.2em 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.18);font-size:15px}
+.top li.me{background:rgba(140,255,74,.14);outline:1px solid var(--mint)}
+.top .rk{font:800 17px Rubik,sans-serif;color:var(--lemon)}
+.top .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .lv{font-size:13px;color:var(--soft);white-space:nowrap}
+.top .sc{font:800 17px Rubik,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--soft);margin:10px 0 0}
+.note:empty{display:none}
+.end .pct{font:800 20px Rubik,sans-serif;color:var(--mint);margin-top:6px}
+.icons{display:flex;gap:8px;align-items:center}
+.ib{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:transparent;color:var(--ink);font:800 18px/1 Rubik,sans-serif;cursor:pointer;display:grid;place-items:center}
+.ib[aria-pressed=false]{opacity:.4;text-decoration:line-through}
+.nameform{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.nameform label{font-size:14px;color:var(--soft)}
+.nameform input{flex:1;min-width:140px;font:16px Inter,sans-serif;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:var(--ink);-webkit-user-select:text;user-select:text}
+button.b.sm{min-height:40px;padding:8px 16px}
+.linkbtn{all:unset;cursor:pointer;font-size:13px;color:var(--soft);text-decoration:underline;margin-top:10px;display:inline-block}
+.tut .step{display:none}.tut .step.on{display:block}
+.tut p{color:var(--soft);margin:6px 0 0}
+.mini{width:74px;height:104px;margin:14px auto 6px;border:3px solid rgba(255,255,255,.65);border-top:none;border-radius:0 0 14px 14px;position:relative;overflow:hidden;background:rgba(255,255,255,.06)}
+.mini .l{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#7fd6ff,#1f6fff)}
+.mini .ln{position:absolute;left:0;right:0;bottom:70%;height:3px;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.mini.bad{border-color:var(--coral)}.mini.bad .l{background:linear-gradient(180deg,#ff8a8a,var(--coral))}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--soft);opacity:.35}
+.dots i.on{background:var(--mint);opacity:1}
+.legal p{margin:8px 0}
+.legal b{color:var(--ink)}
+details{background:rgba(0,0,0,.15);border-radius:16px;padding:12px 16px;color:var(--soft);font-size:14px}
+summary{cursor:pointer;color:var(--ink);font-weight:800;font-size:15px}
+.ladder{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0}
+.ladder b{color:var(--lemon);white-space:nowrap}
+.ladder .now{color:var(--ink)}
+@media(max-width:600px){.qtext{display:none}.stat b{font-size:22px}.stats{gap:12px}.queue{justify-content:space-between}}
+@media(prefers-reduced-motion:reduce){.liq,.cup,.track i{transition:none}.g.flash .cup,.g.shake .cup{animation:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div><h1>Brim</h1><div class="sub" id="sub">Endless</div></div>
+    <div class="stats"><div class="icons"><button class="ib" id="helpbtn" aria-label="How to play">?</button><button class="ib" id="sndbtn" aria-pressed="true" aria-label="Sound">♪</button></div>
+      <div class="stat combo"><b id="combo">x1</b><span>combo</span></div>
+      <div class="stat"><b id="score">0</b><span id="bestlbl">best 0</span></div>
+    </div>
+  </header>
+
+  <div class="lvl"><strong id="lvl">Level 1</strong><div class="track"><i id="prog"></i></div><div class="lives" id="lives"></div></div>
+
+  <div class="queue">
+    <div class="drop" id="cur"><span>4</span></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="next" id="next"></div>
+  </div>
+
+  <div class="bar" id="bar"></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="btns"><button class="b alt" id="newrun">New run</button><button class="b alt" id="daily">Today's seed</button></div>
+
+  <section class="world" id="world">
+    <div class="whead"><h2>World board</h2><span id="wcount">Loading…</span></div>
+    <form class="nameform" id="nameform"><label for="nick">Player name</label><input id="nick" maxlength="16" autocomplete="nickname" placeholder="Pick a name"><button class="b sm" type="submit">Save</button></form>
+    <div class="you" id="you"><b id="youpct">–</b><span id="youline">Finish a run to get ranked.</span></div>
+    <div class="hist" id="hist" aria-label="How everyone's best scores are spread"></div>
+    <div class="histax"><span>lower scores</span><span>higher scores</span></div>
+    <ol class="top" id="top"></ol>
+    <p class="note" id="wnote"></p>
+    <button class="linkbtn" id="delme" hidden>Remove my score from the board</button>
+  </section>
+
+  <details>
+    <summary>How to play and what's coming</summary>
+    <p>Tap a glass to pour into it. Fill it to exactly the green brim line and it clinks. A clinked glass scores 10 × the pours in it × your combo × your level. Go over the line and it cracks, you lose a spare glass, and you can't use it for a few pours. Lose all your spares and it's last call.</p>
+    <p>Clink on back-to-back pours to grow your combo. Each level up gives back one spare, until level 8. After that, every spill is permanent.</p>
+    <div class="ladder" id="ladder"></div>
+  </details>
+  <details class="legal">
+    <summary>Privacy and rules</summary>
+    <p><b>On your device.</b> Your current run, best score, sound setting and player name are kept in your browser's storage. Clearing your browser's site data removes them.</p>
+    <p><b>On the world board.</b> If you're signed in and allowed to post, the board keeps your best score, the level you reached, when you set it, the player name you chose, and an account id. It never stores your email or real name. Everyone who can open the game can see the board.</p>
+    <p><b>Usage stats.</b> The site counts visits and game events (like runs started, levels reached and final scores) with Vercel Web Analytics and Google Analytics, to see how the game is doing. These don't get your name or email. No ads, and no location or contacts.</p>
+    <p><b>Your control.</b> Remove your score anytime with the link under the world board. The game's owner can remove names or scores that break the rules.</p>
+    <p><b>Rules.</b> For ages 13 and up. Player names can't contain slurs, hate, harassment or anyone's personal info. No cheating or bug exploits; suspicious scores get removed. The game is provided as is, for fun.</p>
+  </details>
+</div>
+<div class="over" id="over" hidden></div>
+<div class="over" id="tut" hidden><div class="end tut">
+  <div class="step"><h2>Tap a cup to pour</h2><div class="mini"><div class="l" style="height:40%"></div><div class="ln"></div></div><p>The big drop at the top is your next pour. Pick which cup it goes in.</p></div>
+  <div class="step"><h2>Hit the green line</h2><div class="mini"><div class="l" style="height:70%"></div><div class="ln"></div></div><p>Land exactly on the line and the cup clinks. Each bubble is one pour, and more bubbles means more points.</p></div>
+  <div class="step"><h2>Don't go over</h2><div class="mini bad"><div class="l" style="height:92%"></div><div class="ln"></div></div><p>Over the line cracks the cup and costs a spare. Lose all 3 and it's last call. Every level gets harder.</p></div>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <div class="btns"><button class="b" id="tutnext">Next</button><button class="b alt" id="tutskip">Skip</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const CAP=12,DAY0=new Date(2026,11,1);
+const FL=[['blue razz','#7fd6ff','#1f6fff'],['lime','#d8ff86','#52c22e'],['cola','#b07a60','#3a1c10'],['orange','#ffc56b','#ff6a13']];
+const today=new Date();today.setHours(0,0,0,0);
+const dayNo=Math.round((today-DAY0)/864e5)+1;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let AC=null,SND=store.get('brim-sound')!==false;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}}try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
+function tone(f,t0,dur,type,vol,f2){const a=ac();if(!a)return;const t=a.currentTime+t0,o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||.2,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
+function noise(t0,dur,freq,vol){const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*dur),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=1.2;const g=a.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
+const sfx={
+  pour(v){if(!SND)return;noise(0,.16+v*.03,650+v*70,.22);tone(260+v*35,0,.14,'sine',.07,480+v*60)},
+  clink(c){if(!SND)return;const b=1180*Math.pow(1.06,Math.min(c,8));noise(0,.12,900,.15);tone(b,.02,.5,'sine',.18);tone(b*1.5,.08,.6,'sine',.11);tone(b*2.01,.04,.3,'triangle',.05)},
+  crack(){if(!SND)return;noise(0,.22,2400,.4);noise(.05,.3,450,.3);tone(150,0,.3,'sawtooth',.07,55)},
+  up(){if(!SND)return;[523,659,784,1047].forEach((f,i)=>tone(f,.15+i*.09,.25,'triangle',.14))},
+  over(){if(!SND)return;[523,440,349,262].forEach((f,i)=>tone(f,.1+i*.15,.38,'triangle',.13))}
+};
+
+const LADDER=[
+  [1,'Pours 1 to 6. Every brim line at 10.'],
+  [2,'Bigger pours: up to 7.'],
+  [3,'Sips appear: they take 2 out. Brim lines start moving (9 to 11).'],
+  [4,'Pours up to 8. Ice gets rarer.'],
+  [5,'Splash pours: 1 also spills into each neighbour glass. Cracks last 3 pours.'],
+  [6,'You only see 1 pour ahead. Brim lines 8 to 12.'],
+  [7,'Pours up to 9.'],
+  [8,'Blind: no look-ahead. No more spares back on level up.'],
+  [9,'Every level after: more splashes, fewer sips and ice.']
+];
+function rules(L){return{
+  max:L<2?6:L<4?7:L<7?8:9,
+  ice:L<4?.08:L<7?.05:.03,
+  sip:L<3?0:Math.max(.02,.07-(L-3)*.006),
+  splash:L<5?0:Math.min(.35,.12+(L-5)*.03),
+  lo:L<3?10:L<6?9:8, hi:L<3?10:L<6?11:12,
+  look:L<6?2:L<8?1:0,
+  crack:L<5?2:3,
+  regen:L<8,
+  need:3+L
+}}
+
+function rnd(){let t=S.r=(S.r+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+function makePour(){
+  const R=rules(S.lvl),x=rnd();
+  if(x<R.ice)return{t:'ice',v:0};
+  if(x<R.ice+R.sip)return{t:'sip',v:-2};
+  const v=1+Math.floor(rnd()*R.max);
+  return{t:rnd()<R.splash?'splash':'n',v};
+}
+function target(){const R=rules(S.lvl);return R.lo+Math.floor(rnd()*(R.hi-R.lo+1))}
+function fill(){while(S.q.length<3)S.q.push(makePour())}
+
+let S;
+function fresh(seed,daily){
+  S={seed,daily,r:seed,lvl:1,clinks:0,score:0,combo:0,bestCombo:0,lives:3,pours:0,last:'',q:[],gl:[],done:false};
+  S.gl=[0,1,2,3].map(()=>({f:0,p:0,l:0,t:10}));
+  fill();return S;
+}
+
+function dropSet(el,p,hide){
+  el.className=el.className.replace(/ (ice|sip|splash|blind)/g,'');
+  if(hide){el.classList.add('blind');el.firstElementChild.textContent='?';return}
+  if(p.t!=='n')el.classList.add(p.t);
+  el.firstElementChild.textContent=p.t==='ice'?'ICE':p.t==='sip'?'−2':p.v;
+}
+const desc={n:'Pour',ice:'Ice: counts as a pour, adds nothing',sip:'Sip: takes 2 out',splash:'Splash: +1 to each neighbour too'};
+
+function render(){
+  const R=rules(S.lvl),p=S.q[0];
+  $('sub').textContent=S.daily?`Today's seed #${dayNo}`:'Endless';
+  $('combo').textContent='x'+Math.max(1,S.combo);
+  $('score').textContent=S.score.toLocaleString();
+  $('bestlbl').textContent='best '+(store.get('brim-best')||0).toLocaleString();
+  $('lvl').textContent='Level '+S.lvl;
+  $('prog').style.width=(S.clinks/R.need*100)+'%';
+  $('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<S.lives?'':'gone'}"></i>`).join('');
+  dropSet($('cur'),p);
+  $('qtext').innerHTML=`<strong>${p.t==='n'?'Pour '+p.v:desc[p.t]}</strong>${S.clinks}/${R.need} clinks to level ${S.lvl+1}`;
+  $('next').innerHTML=R.look?'then '+S.q.slice(1,1+R.look).map(()=>'<div class="drop sm"><span></span></div>').join(''):'<div class="drop sm blind"><span>BLIND</span></div>';
+  [...$('next').querySelectorAll('.drop')].forEach((el,i)=>{if(R.look)dropSet(el,S.q[i+1])});
+  $('bar').innerHTML=S.gl.map((g,i)=>{
+    const tot=Math.max(0,g.f+p.v),over=tot>g.t,hit=tot===g.t;
+    const lo=Math.min(g.f,tot),h=Math.min(Math.abs(tot-g.f),CAP-lo);
+    const [name,c1,c2]=FL[i];
+    return `<button class="g${g.l?' locked':''}" data-i="${i}" style="--c1:${c1};--c2:${c2}" aria-label="${name}, ${g.f} of ${g.t}">
+      <div class="cup"><div class="lid"><div class="straw"></div></div><div class="shell"><div class="inner">
+      <div class="ticks"></div><div class="danger" style="height:${(CAP-g.t)/CAP*100}%"></div>
+      <div class="liq" style="height:${g.f/CAP*100}%">${g.f>2?'<i class="cube"></i><i class="cube"></i>':''}</div>
+      <div class="pearls">${'<i></i>'.repeat(Math.min(g.p,14))}</div>
+      <div class="ghost${over?' bust':hit?' hit':''}" style="bottom:${lo/CAP*100}%;height:${(Math.min(Math.max(tot,g.f),CAP)-lo)/CAP*100}%"><span class="gtag">${tot}${over?' · over':hit?' · clink':''}</span></div>
+      <div class="brimline" style="bottom:${g.t/CAP*100}%"></div></div></div></div>
+      <div class="cnt">${g.l?'cracked · '+g.l:g.f+'<small>/'+g.t+'</small>'}</div>
+      <div class="flav">${name}</div></button>`}).join('');
+  $('ladder').innerHTML=LADDER.map(([n,t])=>`<b>Level ${n}${n===9?'+':''}</b><span class="${n===Math.min(S.lvl,9)?'now':''}">${t}</span>`).join('');
+}
+
+function say(t,c){const el=$('toast');el.textContent=t;el.className='toast'+(c?' '+c:'')}
+
+function add(i,amt,events){
+  const g=S.gl[i];if(g.l)return;
+  g.f=Math.max(0,g.f+amt);
+  if(g.f===g.t)events.push(['B',i]);
+  else if(g.f>g.t)events.push(['S',i]);
+}
+
+function pour(i){
+  if(S.done)return;const g=S.gl[i];if(g.l)return;
+  const p=S.q.shift(),R=rules(S.lvl);
+  S.gl.forEach(x=>{if(x.l)x.l--});
+  S.pours++;g.p++;
+  const ev=[];add(i,p.v,ev);
+  if(p.t==='splash'){[i-1,i+1].forEach(j=>{if(j>=0&&j<4&&j!==i&&!S.gl[j].l)add(j,1,ev)})}
+  let clinked=0,spilled=0,pts=0,msg=[];
+  for(const [k,j] of ev){
+    const x=S.gl[j];
+    if(k==='B'){
+      S.combo=(S.last==='B'||clinked)?S.combo+1:1;clinked++;
+      const got=10*Math.max(1,x.p)*S.combo*S.lvl;pts+=got;
+      msg.push(`Clink +${got.toLocaleString()}`);
+      x.f=0;x.p=0;x.t=target();S.clinks++;
+    }else{
+      spilled++;x.f=0;x.p=0;x.l=R.crack;x.t=target();S.lives--;
+    }
+  }
+  S.score+=pts;S.bestCombo=Math.max(S.bestCombo,S.combo);
+  if(spilled){S.combo=0;S.last='S';buzz([60,40,60]);sfx.crack();say(`Spilled${spilled>1?' ×'+spilled:''}. ${S.lives>0?S.lives+' spare'+(S.lives===1?'':'s')+' left':'No spares left'}.`,'bad')}
+  else if(clinked){S.last='B';buzz(30);sfx.clink(S.combo);say(msg.join(' · ')+(S.combo>1?`  (x${S.combo} combo)`:''))}
+  else{S.combo=0;S.last='P';say('');sfx.pour(Math.max(1,p.v))}
+  if(S.clinks>=R.need&&S.lives>0){
+    S.clinks-=R.need;S.lvl++;
+    const NR=rules(S.lvl);if(R.regen)S.lives=Math.min(3,S.lives+1);
+    const note=(LADDER.find(l=>l[0]===S.lvl)||LADDER[8])[1];
+    say(`Level ${S.lvl}! ${note}`,'up');buzz([20,30,20,30,80]);sfx.up();track('level_up',{level:S.lvl});
+  }
+  fill();
+  if(S.lives<=0)endRun();
+  else if(S.gl.every(x=>x.l)){/* all cracked: burn pours until one opens */
+    while(S.gl.every(x=>x.l)){S.gl.forEach(x=>{if(x.l)x.l--});S.q.shift();S.pours++;fill()}
+    say('Every glass cracked. Pours wasted.','bad');
+  }
+  save();render();
+  ev.forEach(([k,j])=>{const el=document.querySelector(`.g[data-i="${j}"]`);el&&el.classList.add(k==='B'?'flash':'shake')});
+}
+
+function endRun(){
+  S.done=true;
+  const best=store.get('brim-best')||0;S.record=S.score>best;
+  if(S.record)store.set('brim-best',S.score);
+  const bl=store.get('brim-bestlvl')||0;if(S.lvl>bl)store.set('brim-bestlvl',S.lvl);
+  if(S.daily){const d=store.get('brim-day-best-'+dayNo)||0;if(S.score>d)store.set('brim-day-best-'+dayNo,S.score)}
+  sfx.over();postScore(S.score,S.lvl);track('game_over',{level:S.lvl,score:S.score,pours:S.pours,mode:S.daily?'daily':'endless'});
+}
+
+/* ---------- world board ---------- */
+let DB=null,USER=null,MYID=null,BOARD=[],loaded=false,canPost=true,names={};
+function others(){return BOARD.filter(r=>r.id!==MYID)}
+function rankOf(s){const o=others();const above=o.filter(r=>r.best>s).length;return{rank:above+1,total:o.length+1}}
+function topPct(s){const {rank,total}=rankOf(s);return Math.max(1,Math.ceil(rank/total*100))}
+function pctText(s){
+  if(!DB||!loaded)return'';
+  const {rank,total}=rankOf(s);
+  if(total<2)return`You're the first player on the world board`;
+  return`Top ${topPct(s)}% of the world · #${rank} of ${total}`;
+}
+async function postScore(score,lvl){
+  if(!DB||!MYID||!canPost||score<=0)return;
+  try{
+    const ref=DB.collection('scores').doc(MYID);
+    const snap=await ref.get();const old=snap.exists?snap.data():null;
+    if(!old||score>(old.best||0))await ref.set({best:score,lvl,at:Date.now(),tag:NICK});
+  }catch(e){if(e&&e.code==='invalid_argument'){canPost=false;$('wnote').textContent='Your access to this page is view-only, so your scores stay on this device.'}}
+}
+function renderBoard(){
+  const t=$('top');
+  if(!DB){$('delme').hidden=true;$('wcount').textContent='Coming soon';$('youpct').textContent='–';$('youline').textContent='The world board is coming soon. Your best score is saved on this device.';t.innerHTML='';$('hist').innerHTML='';return}
+  if(!loaded)return;
+  const mine=BOARD.find(r=>r.id===MYID);
+  $('delme').hidden=!mine;
+  $('wcount').textContent=BOARD.length+(BOARD.length===1?' player':' players');
+  if(mine){
+    const {rank,total}=rankOf(mine.best);
+    $('youpct').textContent=total<2?'#1':'Top '+topPct(mine.best)+'%';
+    $('youline').innerHTML='';
+    const a=document.createElement('strong');a.textContent=`Your best: ${mine.best.toLocaleString()}`;
+    $('youline').append(a,document.createTextNode(` · level ${mine.lvl} · #${rank} of ${total} players`));
+  }else{$('youpct').textContent='–';$('youline').textContent='Finish a run to get ranked.'}
+  const h=$('hist');h.innerHTML='';
+  if(BOARD.length){
+    const max=Math.max(...BOARD.map(r=>r.best)),B=20,bins=Array(B).fill(0);
+    const bin=s=>Math.min(B-1,Math.floor(Math.sqrt(s/max)*B));
+    BOARD.forEach(r=>bins[bin(r.best)]++);
+    const top=Math.max(...bins),meBin=mine?bin(mine.best):-1;
+    bins.forEach((c,i)=>{const el=document.createElement('i');el.style.height=(c/top*100)+'%';if(i===meBin)el.className='me';h.append(el)});
+  }
+  t.innerHTML='';
+  const shown=BOARD.slice(0,10);
+  if(mine&&!shown.includes(mine))shown.push(mine);
+  shown.forEach(r=>{
+    const li=document.createElement('li');if(r.id===MYID)li.className='me';
+    const cells=[['rk','#'+(BOARD.indexOf(r)+1)],['nm',r.id===MYID?((NICK||'You')+' · you'):(r.tag||'Player')],['lv','lvl '+r.lvl],['sc',r.best.toLocaleString()]];
+    cells.forEach(([c,v])=>{const s=document.createElement('span');s.className=c;s.textContent=v;li.append(s)});
+    t.append(li);
+  });
+  if(!BOARD.length)t.innerHTML='<li><span></span><span class="nm">No scores yet. Be the first.</span><span></span><span></span></li>';
+  const rp=$('runpct');if(rp&&S&&S.done)rp.textContent=pctText(S.score);
+}
+async function resolveNamesUnused(){
+  if(!USER)return;
+  const ids=BOARD.slice(0,10).map(r=>r.id).filter(id=>id!==MYID&&!(id in names));
+  if(!ids.length)return;
+  try{const ps=await USER.profiles(ids);ids.forEach(id=>{names[id]=(ps[id]&&ps[id].name)||'Player'});renderBoard()}catch(e){}
+}
+async function initWorld(){
+  const c=window.claude;
+  if(!c||!c.use){renderBoard();return}
+  [DB,USER]=await Promise.all([c.use('db'),c.use('user')]);
+  if(USER){try{MYID=await USER.id()}catch(e){}}
+  if(!DB||!MYID){DB=null;renderBoard();return}
+  const timer=setTimeout(()=>{if(!loaded)$('wcount').textContent="Can't reach the board yet"},10000);
+  DB.collection('scores').orderBy('best','desc').limit(1000).onSnapshot(snap=>{
+    BOARD=snap.docs.map(d=>{const x=d.data()||{};return{id:d.id,best:Number(x.best)||0,lvl:Number(x.lvl)||1,tag:typeof x.tag==='string'?clean(x.tag):''}}).filter(r=>r.best>0);
+    if(!snap.metadata||!snap.metadata.fromCache)clearTimeout(timer);
+    loaded=true;renderBoard();
+  },e=>{clearTimeout(timer);$('wcount').textContent='Board unavailable'});
+}
+let NICK='';
+const clean=v=>String(v||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').replace(/\s+/g,' ').trim().slice(0,16);
+NICK=clean(store.get('brim-nick'));$('nick').value=NICK;
+$('nameform').addEventListener('submit',async e=>{
+  e.preventDefault();const n=clean($('nick').value);$('nick').value=n;NICK=n;store.set('brim-nick',n);
+  const b=$('nameform').querySelector('button');b.textContent='Saved';setTimeout(()=>b.textContent='Save',1500);
+  if(DB&&MYID&&canPost){try{const ref=DB.collection('scores').doc(MYID);const sn=await ref.get();if(sn.exists)await ref.update({tag:n})}catch(err){}}
+  renderBoard();
+});
+let delArm=false;
+$('delme').onclick=async()=>{
+  const btn=$('delme');
+  if(!delArm){delArm=true;btn.textContent='Tap again to remove your score for good';setTimeout(()=>{delArm=false;btn.textContent='Remove my score from the board'},4000);return}
+  delArm=false;btn.textContent='Remove my score from the board';
+  try{await DB.collection('scores').doc(MYID).delete();$('wnote').textContent='Your score was removed from the board.'}catch(e){$('wnote').textContent="Couldn't remove it right now. Try again in a moment."}
+};
+function sndUI(){$('sndbtn').setAttribute('aria-pressed',String(SND))}
+sndUI();
+$('sndbtn').onclick=()=>{SND=!SND;store.set('brim-sound',SND);sndUI();if(SND)sfx.clink(1)};
+let tstep=0;
+function tutRender(){document.querySelectorAll('.tut .step').forEach((el,i)=>el.classList.toggle('on',i===tstep));document.querySelectorAll('.tut .dots i').forEach((el,i)=>el.classList.toggle('on',i===tstep));$('tutnext').textContent=tstep===2?"Let's pour":'Next'}
+function showTut(){tstep=0;$('tut').hidden=false;tutRender()}
+function closeTut(){track('tutorial_done',{step:tstep+1});$('tut').hidden=true;store.set('brim-tut',1)}
+$('tutnext').onclick=()=>{ac();if(tstep<2){tstep++;tutRender()}else closeTut()};
+$('tutskip').onclick=()=>{ac();closeTut()};
+$('helpbtn').onclick=showTut;
+if(!store.get('brim-tut'))showTut();
+initWorld();
+
+function shareText(){
+  const bar='🟨'.repeat(Math.min(S.lvl,10))+'⬛'.repeat(Math.max(0,10-S.lvl));
+  return `Brim ${S.daily?'#'+dayNo:'endless'}\nLevel ${S.lvl} · ${S.score.toLocaleString()} pts\n${bar}\n${S.pours} pours · best combo x${Math.max(1,S.bestCombo)}\nCan you beat it? brim-smoky.vercel.app`;
+}
+
+function showOver(){
+  const o=$('over');
+  if(!S.done){o.hidden=true;return}
+  o.hidden=false;
+  o.innerHTML=`<div class="end"><h2>Last call</h2><div>You reached level ${S.lvl}</div>
+    <div class="big">${S.score.toLocaleString()}</div>
+    <div class="${S.record?'rec':''}">${S.record?'New personal best!':'Best: '+(store.get('brim-best')||0).toLocaleString()}</div>
+    <div class="pct" id="runpct">${pctText(S.score)}</div>
+    <pre id="st"></pre><div class="btns"><button class="b" id="again">Go again</button><button class="b alt" id="copy">Share result</button></div></div>`;
+  const t=shareText();$('st').textContent=t;
+  $('again').onclick=()=>start2(false);
+  $('copy').onclick=async()=>{track('share_copy',{level:S.lvl,score:S.score});if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy')}catch(e){$('copy').textContent='Select the text to copy'}};
+}
+
+function save(){store.set('brim-run',S)}
+function start2(daily){track('run_start',{mode:daily?'daily':'endless'});fresh(daily?dayNo*7919+13:Math.floor(Math.random()*2e9),daily);say(daily?`Today's seed: everyone gets the same pours.`:'');save();render();showOver()}
+
+$('bar').addEventListener('click',e=>{const b=e.target.closest('.g');if(b)pour(+b.dataset.i);showOver()});
+document.addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){pour(+e.key-1);showOver()}});
+$('newrun').onclick=()=>start2(false);
+$('daily').onclick=()=>start2(true);
+
+function boot(d){
+  const saved=d&&d.S&&d.S.q?d.S:store.get('brim-run');
+  if(saved&&saved.q&&!saved.done){S=saved;render();showOver()}else start2(false);
+}
+window.claude?.hot?.snapshot?.(()=>({S}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+
+</body>
+</html>
