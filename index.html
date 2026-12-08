@@ -490,7 +490,7 @@ initWorld();
 
 function shareText(){
   const bar='🟨'.repeat(Math.min(S.lvl,10))+'⬛'.repeat(Math.max(0,10-S.lvl));
-  return `Brim ${S.daily?'#'+dayNo:'endless'}\nLevel ${S.lvl} · ${S.score.toLocaleString()} pts\n${bar}\n${S.pours} pours · best combo x${Math.max(1,S.bestCombo)}`;
+  return `Brim ${S.daily?'#'+dayNo:'endless'}\nLevel ${S.lvl} · ${S.score.toLocaleString()} pts\n${bar}\n${S.pours} pours · best combo x${Math.max(1,S.bestCombo)}\nCan you beat it? brim-smoky.vercel.app`;
 }
 
 function showOver(){
@@ -501,10 +501,10 @@ function showOver(){
     <div class="big">${S.score.toLocaleString()}</div>
     <div class="${S.record?'rec':''}">${S.record?'New personal best!':'Best: '+(store.get('brim-best')||0).toLocaleString()}</div>
     <div class="pct" id="runpct">${pctText(S.score)}</div>
-    <pre id="st"></pre><div class="btns"><button class="b" id="again">Go again</button><button class="b alt" id="copy">Copy result</button></div></div>`;
+    <pre id="st"></pre><div class="btns"><button class="b" id="again">Go again</button><button class="b alt" id="copy">Share result</button></div></div>`;
   const t=shareText();$('st').textContent=t;
   $('again').onclick=()=>start2(false);
-  $('copy').onclick=()=>{track('share_copy',{level:S.lvl,score:S.score});try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy')}catch(e){$('copy').textContent='Select the text to copy'}};
+  $('copy').onclick=async()=>{track('share_copy',{level:S.lvl,score:S.score});if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy')}catch(e){$('copy').textContent='Select the text to copy'}};
 }
 
 function save(){store.set('brim-run',S)}
