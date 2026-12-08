@@ -1,0 +1,13 @@
+{
+  "name": "brim",
+  "version": "1.0.0",
+  "description": "Fill four cups to exactly the line. Endless levels, combos and a daily seed everyone shares.",
+  "type": "module",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "preview": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  }
+}
