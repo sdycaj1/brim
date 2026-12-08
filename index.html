@@ -12,6 +12,12 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e141c'/%3E%3Cpath d='M16 18h32l-4 34H20z' fill='%23ffffff33' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M18.5 32h27l-2.4 20H20.9z' fill='%232f9bff'/%3E%3Cpath d='M17 26h30' stroke='%238cff4a' stroke-width='3'/%3E%3C/svg%3E">
+<script>
+/* Paste your Google Analytics Measurement ID between the quotes, like 'G-ABC123XYZ' */
+window.BRIM_GA_ID='G-RZVM2F798Q';
+(function(){var id=window.BRIM_GA_ID;window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};if(!id)return;var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);gtag('js',new Date());gtag('config',id);})();
+function track(name,params){try{window.gtag('event',name,params||{})}catch(e){}}
+</script>
 <style>body{margin:0}img{max-width:100%}</style>
 </head>
 <body>
@@ -211,7 +217,7 @@ summary{cursor:pointer;color:var(--ink);font-weight:800;font-size:15px}
     <summary>Privacy and rules</summary>
     <p><b>On your device.</b> Your current run, best score, sound setting and player name are kept in your browser's storage. Clearing your browser's site data removes them.</p>
     <p><b>On the world board.</b> If you're signed in and allowed to post, the board keeps your best score, the level you reached, when you set it, the player name you chose, and an account id. It never stores your email or real name. Everyone who can open the game can see the board.</p>
-    <p><b>Nothing else.</b> No location, contacts, ads or tracking.</p>
+    <p><b>Usage stats.</b> The site counts visits and game events (like runs started, levels reached and final scores) with Vercel Web Analytics and Google Analytics, to see how the game is doing. These don't get your name or email. No ads, and no location or contacts.</p>
     <p><b>Your control.</b> Remove your score anytime with the link under the world board. The game's owner can remove names or scores that break the rules.</p>
     <p><b>Rules.</b> For ages 13 and up. Player names can't contain slurs, hate, harassment or anyone's personal info. No cheating or bug exploits; suspicious scores get removed. The game is provided as is, for fun.</p>
   </details>
@@ -360,7 +366,7 @@ function pour(i){
     S.clinks-=R.need;S.lvl++;
     const NR=rules(S.lvl);if(R.regen)S.lives=Math.min(3,S.lives+1);
     const note=(LADDER.find(l=>l[0]===S.lvl)||LADDER[8])[1];
-    say(`Level ${S.lvl}! ${note}`,'up');buzz([20,30,20,30,80]);sfx.up();
+    say(`Level ${S.lvl}! ${note}`,'up');buzz([20,30,20,30,80]);sfx.up();track('level_up',{level:S.lvl});
   }
   fill();
   if(S.lives<=0)endRun();
@@ -378,7 +384,7 @@ function endRun(){
   if(S.record)store.set('brim-best',S.score);
   const bl=store.get('brim-bestlvl')||0;if(S.lvl>bl)store.set('brim-bestlvl',S.lvl);
   if(S.daily){const d=store.get('brim-day-best-'+dayNo)||0;if(S.score>d)store.set('brim-day-best-'+dayNo,S.score)}
-  sfx.over();postScore(S.score,S.lvl);
+  sfx.over();postScore(S.score,S.lvl);track('game_over',{level:S.lvl,score:S.score,pours:S.pours,mode:S.daily?'daily':'endless'});
 }
 
 /* ---------- world board ---------- */
@@ -475,7 +481,7 @@ $('sndbtn').onclick=()=>{SND=!SND;store.set('brim-sound',SND);sndUI();if(SND)sfx
 let tstep=0;
 function tutRender(){document.querySelectorAll('.tut .step').forEach((el,i)=>el.classList.toggle('on',i===tstep));document.querySelectorAll('.tut .dots i').forEach((el,i)=>el.classList.toggle('on',i===tstep));$('tutnext').textContent=tstep===2?"Let's pour":'Next'}
 function showTut(){tstep=0;$('tut').hidden=false;tutRender()}
-function closeTut(){$('tut').hidden=true;store.set('brim-tut',1)}
+function closeTut(){track('tutorial_done',{step:tstep+1});$('tut').hidden=true;store.set('brim-tut',1)}
 $('tutnext').onclick=()=>{ac();if(tstep<2){tstep++;tutRender()}else closeTut()};
 $('tutskip').onclick=()=>{ac();closeTut()};
 $('helpbtn').onclick=showTut;
@@ -498,11 +504,11 @@ function showOver(){
     <pre id="st"></pre><div class="btns"><button class="b" id="again">Go again</button><button class="b alt" id="copy">Copy result</button></div></div>`;
   const t=shareText();$('st').textContent=t;
   $('again').onclick=()=>start2(false);
-  $('copy').onclick=()=>{try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy')}catch(e){$('copy').textContent='Select the text to copy'}};
+  $('copy').onclick=()=>{track('share_copy',{level:S.lvl,score:S.score});try{navigator.clipboard.writeText(t).then(()=>$('copy').textContent='Copied',()=>$('copy').textContent='Select the text to copy')}catch(e){$('copy').textContent='Select the text to copy'}};
 }
 
 function save(){store.set('brim-run',S)}
-function start2(daily){fresh(daily?dayNo*7919+13:Math.floor(Math.random()*2e9),daily);say(daily?`Today's seed: everyone gets the same pours.`:'');save();render();showOver()}
+function start2(daily){track('run_start',{mode:daily?'daily':'endless'});fresh(daily?dayNo*7919+13:Math.floor(Math.random()*2e9),daily);say(daily?`Today's seed: everyone gets the same pours.`:'');save();render();showOver()}
 
 $('bar').addEventListener('click',e=>{const b=e.target.closest('.g');if(b)pour(+b.dataset.i);showOver()});
 document.addEventListener('keydown',e=>{if(/^[1-4]$/.test(e.key)){pour(+e.key-1);showOver()}});
